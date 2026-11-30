@@ -28,8 +28,8 @@ con la base; el frontend espera a los cuatro backends. Todas las llamadas del
 navegador pasan por `/api` en Nginx; los nombres de contenedores nunca se usan como
 URLs del navegador.
 
-El perfil `dev` crea `admin@fintech.pe` y `cliente@fintech.pe`, contraseña
-`admin123`. Es exclusivo de demostración. No se crean cuentas bancarias precargadas:
+El perfil `dev` inicializa usuarios de demostración con roles ADMIN y CLIENTE.
+Consulta la inicialización de desarrollo en `ms-usuarios`. No se crean cuentas bancarias precargadas:
 abrir una cuenta desde la aplicación y activarla con el administrador.
 
 ## Base de datos y actualizaciones
@@ -69,7 +69,10 @@ npm ci
 npm start
 ```
 
-El servidor Angular usa `proxy.conf.json` para `/api`. Las URLs de Feign pueden
+El servidor Angular usa `proxy.conf.cjs` para `/api`. Para conectarlo a
+backends en Docker, habilita sus publicaciones locales como indica
+[Desarrollo desde el host](../README.md#desarrollo-desde-el-host).
+Las URLs de Feign pueden
 sobrescribirse con `SERVICES_USUARIOS_URL`, `SERVICES_CUENTAS_URL`,
 `SERVICES_TRANSACCIONES_URL` y `SERVICES_PRESTAMOS_URL`.
 

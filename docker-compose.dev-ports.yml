@@ -1,0 +1,19 @@
+services:
+  mysql-db:
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3307}:3306"
+  ms-usuarios:
+    ports:
+      - "127.0.0.1:${PORT_8081:-8081}:8081"
+  ms-cuentas:
+    ports:
+      - "127.0.0.1:${PORT_8082:-8082}:8082"
+  ms-transacciones:
+    ports:
+      - "127.0.0.1:${PORT_8083:-8083}:8083"
+  ms-prestamos:
+    ports:
+      - "127.0.0.1:${PORT_8084:-8084}:8084"
+  ms-auditoria:
+    ports:
+      - "127.0.0.1:${PORT_8085:-8185}:8085"

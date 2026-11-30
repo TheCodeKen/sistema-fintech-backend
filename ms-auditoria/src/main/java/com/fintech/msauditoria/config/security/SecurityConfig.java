@@ -21,6 +21,8 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain filter(HttpSecurity http)throws Exception {
         return http.csrf(AbstractHttpConfigurer::disable).cors(c->c.configurationSource(cors()))
+            .httpBasic(AbstractHttpConfigurer::disable)
+            .formLogin(AbstractHttpConfigurer::disable)
             .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .exceptionHandling(e->e.authenticationEntryPoint(entryPoint).accessDeniedHandler(denied))
             .authorizeHttpRequests(a->a.requestMatchers(HttpMethod.GET,"/health").permitAll()

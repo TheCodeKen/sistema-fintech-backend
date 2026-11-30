@@ -101,7 +101,7 @@ function Api($method,$path,$body=$null,$headers=@{}) {
     Invoke-RestMethod @params
 }
 $admin=Api 'POST' '/api/usuarios/login' @{
-    email='admin@fintech.pe'; password='admin123'
+    email='admin@fintech.pe'; password=(Read-Host 'Password de la cuenta de demostración' -MaskInput)
 }
 $ha=@{Authorization=('Bearer '+$admin.token)}
 $tag=[guid]::NewGuid().ToString('N').Substring(0,8)

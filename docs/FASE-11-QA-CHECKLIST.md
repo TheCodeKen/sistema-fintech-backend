@@ -9,7 +9,7 @@
       antifraude.
 - [ ] Compilar los cuatro microservicios y el frontend.
 - [ ] Confirmar disponibilidad de `8081`, `8082`, `8083`, `8084` y `4200`.
-- [ ] Iniciar sesión con `admin@fintech.pe / admin123`.
+- [ ] Iniciar sesión con la cuenta ADMIN del perfil local de demostración.
 
 ## Criterio de evidencia
 

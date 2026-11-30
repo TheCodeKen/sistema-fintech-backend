@@ -144,7 +144,7 @@ docker compose up -d --build --wait --wait-timeout 240
 docker compose ps
 ```
 
-La interfaz estándar está en http://localhost:4200; MySQL se publica en 3307 y Mailpit en http://localhost:8025. Los cinco backend usan 8081 a 8085. En perfil dev se crean admin@fintech.pe y cliente@fintech.pe con contraseña de demostración admin123. Estas credenciales son públicas de desarrollo y nunca deben acompañar datos reales ni un despliegue accesible a terceros.
+En modo demo, Angular está en http://127.0.0.1:4200 y Mailpit en http://127.0.0.1:8025. MySQL y los servicios usan la red Docker. El perfil local `dev` crea las cuentas de acceso de demostración. Para los puertos directos consulta el [modo de desarrollo](../../README.md#desarrollo-desde-el-host).
 
 Un healthcheck saludable prueba la condición definida por el servicio, no todos sus recorridos de negocio. Después del arranque inicia sesión, abre una cuenta de cliente y actívala como administrador antes de intentar movimientos. No se deben inventar cuentas ni identificadores fijos a partir de ejemplos del manual.
 
@@ -233,7 +233,7 @@ npm test -- --watch=false --browsers=ChromeHeadless
 npm start -- --port 4500
 ```
 
-El environment de desarrollo contiene URLs absolutas a 8081-8085. El de producción usa /api y depende de Nginx. El archivo proxy.conf.json está disponible, pero añadir --proxy-config no redirige una URL absoluta que el navegador ya envía a otro puerto. Para usar el proxy de desarrollo debes ajustar el environment a rutas relativas en tu copia de estudio; para usar los backend del laboratorio debes adaptar sus puertos 8281-8285.
+Los dos entornos de Angular usan rutas relativas `/api`. El frontend en Docker usa Nginx. Con `ng serve`, el archivo `proxy.conf.cjs` dirige las llamadas a los backends locales. Consulta [Desarrollo desde el host](../../README.md#desarrollo-desde-el-host) para habilitar las publicaciones y configurar puertos personalizados.
 
 No pongas claves del proveedor IA, contraseñas MySQL o la clave interna en environment.ts. Ese archivo se compila y llega al navegador. La configuración pública de una aplicación web puede contener URLs; los secretos se quedan en el backend.
 

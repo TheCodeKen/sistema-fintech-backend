@@ -17,6 +17,17 @@
 .DS_Store
 Thumbs.db
 .env
+.env.*
+!.env.example
+*.log
+*.dump
+*.bak
+*.sql.gz
+*.sql.zip
+*.pem
+*.key
+/database.sql
+/backups/
 .verification/
 __pycache__/
 tmp/pdf-env/

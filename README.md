@@ -1,18 +1,27 @@
 # FinTechPro
 
-Proyecto académico de banca digital para DAW II, CIBERTEC. Incluye administración
-de usuarios, cuentas, movimientos, préstamos, alertas antifraude y auditoría.
+FinTechPro es un proyecto académico de banca digital desarrollado para DAW II en
+CIBERTEC. Su objetivo es demostrar la coordinación entre microservicios,
+la autorización por roles y la trazabilidad de operaciones financieras
+simuladas. Está diseñado para demostraciones locales y portafolio.
 
-| Módulo | Tecnología | Puerto |
-| --- | --- | --- |
-| frontend-angular | Angular 21, Material, TypeScript, Nginx | 4200 |
-| ms-usuarios | Java 17, Spring Boot 3.2, JWT, BCrypt, SMTP | 8081 |
-| ms-cuentas | Spring Boot, JPA, movimientos atómicos | 8082 |
-| ms-transacciones | Spring Boot, OpenFeign, antifraude | 8083 |
-| ms-prestamos | Spring Boot, OpenFeign, pagos idempotentes | 8084 |
-| ms-auditoria | Spring Boot, recepción deduplicada y consulta de eventos | 8085 |
-| MySQL | MySQL 8, cinco esquemas, Flyway | 3307 |
-| Mailpit | Correo de desarrollo | 8025 |
+## Arquitectura y tecnologías
+
+La interfaz usa Angular 21.2.26, Angular Material 21.2.14 y TypeScript 5.9.3.
+Los cinco microservicios usan Java 17, Spring Boot 3.2.5 y MySQL 8.0 con
+migraciones Flyway. Transacciones y préstamos usan Spring Cloud 2023.0.1
+con OpenFeign. Docker Compose coordina el entorno local.
+
+| Módulo | Tecnología | Puerto interno | Puerto local predeterminado |
+| --- | --- | --- | --- |
+| frontend-angular | Angular 21, Material, TypeScript, Nginx | 80 | 4200 |
+| ms-usuarios | Java 17, Spring Boot 3.2, JWT, BCrypt, SMTP | 8081 | 8081 con el archivo de desarrollo |
+| ms-cuentas | Spring Boot, JPA, movimientos atómicos | 8082 | 8082 con el archivo de desarrollo |
+| ms-transacciones | Spring Boot, OpenFeign, antifraude | 8083 | 8083 con el archivo de desarrollo |
+| ms-prestamos | Spring Boot, OpenFeign, pagos idempotentes | 8084 | 8084 con el archivo de desarrollo |
+| ms-auditoria | Spring Boot, recepción deduplicada y consulta de eventos | 8085 | 8185 con el archivo de desarrollo |
+| MySQL | MySQL 8, cinco esquemas, Flyway | 3306 | 3307 con el archivo de desarrollo |
+| Mailpit | Correo de desarrollo | 8025 web, 1025 SMTP | 8025 web |
 
 El navegador usa `/api`; Nginx enruta las peticiones a cada microservicio. Los
 servicios propagan identidad y autentican sus llamadas internas. Cada módulo tiene
@@ -20,9 +29,19 @@ su propia base de datos. Las transferencias se aplican de forma atómica en cuen
 los reintentos conservan claves de operación para evitar duplicados. La auditoría
 se entrega desde un outbox persistente.
 
-## Arranque rápido
+## Estructura del repositorio
 
-Requiere Docker Desktop en modo Linux y Compose v2. Desde esta carpeta:
+- `ms-usuarios/` gestiona identidad, roles, sesiones y notificaciones.
+- `ms-cuentas/`, `ms-transacciones/` y `ms-prestamos/` implementan la
+  operativa de cuentas, movimientos, alertas y préstamos.
+- `ms-auditoria/` recibe eventos y permite la consulta administrativa.
+- `frontend-angular/` contiene la interfaz y la configuración de Nginx.
+- `docs/`, `scripts/` y `.github/workflows/` contienen la documentación,
+  las pruebas de integración y la configuración de CI.
+
+## Demostración local
+
+Requiere Git y Docker con contenedores Linux y Compose v2. Desde la raíz:
 
 ```powershell
 Copy-Item .env.example .env
@@ -30,12 +49,70 @@ Copy-Item .env.example .env
 docker compose up -d --build --wait --wait-timeout 240
 ```
 
-Abrir <http://localhost:4200>. Con el perfil `dev`: `admin@fintech.pe` o
-`cliente@fintech.pe`, contraseña `admin123`. La aplicación crea usuarios demo,
-pero las cuentas bancarias se abren y activan desde la interfaz.
+Abrir <http://127.0.0.1:4200>. El perfil local `dev` inicializa cuentas de
+demostración para `ADMIN` y `CLIENTE`. Consulta la inicialización de
+desarrollo en `ms-usuarios`. Las cuentas bancarias se abren y activan
+desde la interfaz.
 
-La recuperación entrega el enlace en el correo capturado en
-<http://localhost:8025>. No se envían mensajes a servidores externos en desarrollo.
+La demo publica Angular en `127.0.0.1:4200` y Mailpit en
+`127.0.0.1:8025`. MySQL, SMTP y los cinco backends se comunican por la red
+Docker. Cambia `FRONTEND_PORT` y `MAIL_UI_PORT` para usar otros puertos,
+como `4300` y `8125` en el stack de verificación.
+
+Mailpit captura el correo de recuperación. Compose obtiene el puerto del
+enlace a partir de `FRONTEND_PORT`. Si tu `.env` ya contiene
+`PASSWORD_RESET_FRONTEND_URL`, actualiza esa URL para usar el puerto de
+Angular o elimina la entrada para usar el valor calculado.
+
+### Variables de entorno
+
+- Sustituye los ejemplos de `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`,
+  `JWT_SECRET` e `INTERNAL_SERVICE_KEY` por valores únicos de uso local.
+  La clave de firma JWT debe tener al menos 32 bytes. Mantén `.env` fuera de Git.
+- `MYSQL_USER` define la cuenta MySQL de la aplicación. `FRONTEND_PORT` y
+  `MAIL_UI_PORT` controlan los accesos de la demo. `MYSQL_PORT` y
+  `PORT_8081` a `PORT_8085` se usan con el archivo de desarrollo.
+- `AI_ENABLED`, `AI_PROVIDER` y `OLLAMA_MODEL` controlan el asistente.
+  Para Ollama local deja `OPENAI_API_KEY` vacía.
+
+## Desarrollo desde el host
+
+Incluye `docker-compose.dev-ports.yml` para habilitar los puertos locales
+de los backends y MySQL. Para usar `ng serve`, inicia estos servicios sin
+el frontend de Docker:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.dev-ports.yml up -d --build --wait ms-usuarios ms-cuentas ms-transacciones ms-prestamos ms-auditoria mailpit
+Set-Location frontend-angular
+npm ci
+npm start
+```
+
+MySQL arranca como dependencia. Si ya está activo el frontend de Docker
+en el mismo puerto, inicia Angular con `npm start -- --port 4201` y
+configura `PASSWORD_RESET_FRONTEND_URL` con la URL de ese servidor y la
+ruta `/reset-password` antes de iniciar el backend.
+
+El proxy de Angular usa los puertos de la tabla. Si personalizas
+`PORT_8081` a `PORT_8085`, define los mismos valores en la sesión que
+ejecuta `npm start`. Compose lee `.env` y el proceso de Angular lee las
+variables de la sesión. Por ejemplo, si configuras `PORT_8085=8285` en
+`.env`, ejecuta `$env:PORT_8085 = '8285'` antes de iniciar Angular.
+El puerto interno de auditoría sigue siendo `8085`. En el host se usa
+`8185` de forma predeterminada para evitar el puerto `8085` de Veterinaria.
+
+## Autenticación y seguridad de la demo
+
+Las API protegidas esperan un JWT Bearer con una sesión válida. Los roles
+`ADMIN` y `CLIENTE` limitan las operaciones según las
+[reglas de autorización](docs/FASE-0-REGLAS-AUTORIZACION.md). La consulta de
+auditoría requiere `ADMIN`. En `ms-auditoria`, Spring Security usa
+`STATELESS` y tiene deshabilitados HTTP Basic y Form Login.
+
+Compose publica Angular y Mailpit en loopback. Los servicios se llaman por
+DNS en la red Docker y autentican sus intercambios internos. Nginx devuelve
+`404` en las rutas internas identificadas de sesión, movimientos,
+obligaciones, notificaciones y recepción de auditoría.
 
 ## Documentación y pruebas
 
@@ -45,6 +122,9 @@ La recuperación entrega el enlace en el correo capturado en
 - [Colección Postman actualizada](FinTechPro.postman_collection.json).
 - [Prueba de integración reproducible](scripts/smoke_test.py).
 - [Pipeline de CI](.github/workflows/verify.yml).
+
+Para las pruebas locales necesitas JDK 17, Maven, Node.js 20.19 o superior
+dentro de la serie 20 y Chrome para las pruebas de Angular.
 
 ```powershell
 mvn -f ms-usuarios/pom.xml verify
@@ -60,13 +140,21 @@ npm test -- --watch=false --browsers=ChromeHeadless
 
 Las pruebas de integración crean datos financieros de demostración. Ejecutarlas
 solo en un proyecto Compose y una base desechables, conforme a la guía de operación.
-No contienen integraciones con proveedores reales de pagos.
+
+## Limitaciones conocidas
+
+El perfil `dev` inicializa cuentas de demostración y usa HTTP local.
+Utiliza datos ficticios. El sistema no procesa pagos reales ni cuenta con
+certificación para producción. El asistente depende de la disponibilidad
+del modelo. La red Docker compartida permite que los contenedores se
+comuniquen directamente, mientras Nginx filtra las rutas servidas al navegador.
 
 ## Equipo
 
 Hugo Alexander Loza Torres, Ketty Grandez Ushiñahua, Ricardo Lucas Ascue
 Culquicondor y Frank Keny Aguirre Balcazar. Docente: Ronald Castillo.
-# Detalle de préstamos
+
+## Detalle de préstamos
 
 Cronograma mensual, historial de pagos, vencimientos y cancelación con permisos: [reglas y verificación](docs/PRESTAMOS.md).
 
@@ -81,7 +169,11 @@ Campana con contador, buzón privado, avisos de movimientos y préstamos, vencim
 Panel para clientes y administradores con herramientas de consulta autorizadas y orientación de formularios. La configuración actual utiliza Ollama local, sin clave ni cargos de API; OpenAI es opcional. No se incluyen respuestas ficticias si el modelo no está disponible. [Capacidades y permisos](docs/IA.md).
 ## IA local con Ollama
 
-Los asistentes pueden usar un modelo local sin crédito de API, manteniendo permisos y herramientas de consulta. [Instalación y operación local](docs/OLLAMA.md).
+Para Ollama con CPU, agrega `-f docker-compose.ollama.yml` después de
+`-f docker-compose.yml`. Para una GPU NVIDIA compatible con Docker, agrega
+también `-f docker-compose.ollama.gpu.yml` al final. Activa el asistente y
+prepara el modelo según la [guía de Ollama](docs/OLLAMA.md). El puerto de
+Ollama permanece en loopback.
 
 ## Auditoria independiente
 

@@ -1,9 +1,52 @@
 # FinTechPro
 
-FinTechPro es un proyecto académico de banca digital desarrollado para DAW II en
-CIBERTEC. Su objetivo es demostrar la coordinación entre microservicios,
-la autorización por roles y la trazabilidad de operaciones financieras
-simuladas. Está diseñado para demostraciones locales y portafolio.
+FinTechPro es un proyecto académico de banca digital desarrollado para DAW II en CIBERTEC. Su objetivo es demostrar la coordinación entre microservicios, la autorización por roles y la trazabilidad de operaciones financieras simuladas. Está diseñado para demostraciones locales y portafolio.
+
+## 📸 Vista previa del sistema
+
+Las siguientes capturas muestran las principales funcionalidades de FinTechPro en un entorno de demostración con datos ficticios.
+
+### Dashboard administrativo
+
+Panel centralizado con indicadores de usuarios, cuentas bancarias, transacciones y préstamos.
+
+![Dashboard administrativo](docs/screenshots/dashboard.webp)
+
+### Control antifraude
+
+Detección de patrones de riesgo, clasificación de alertas y gestión administrativa de operaciones sospechosas.
+
+![Alertas de seguridad](docs/screenshots/alertas.webp)
+
+### Auditoría y trazabilidad
+
+Consulta de eventos registrados, identificación de usuarios ejecutores y seguimiento de operaciones sensibles.
+
+![Auditoría administrativa](docs/screenshots/auditoria.webp)
+
+### Asistente inteligente con Ollama
+
+Asistente integrado de inteligencia artificial local para orientación y consultas autorizadas, sin necesidad de utilizar servicios externos de IA.
+
+![Asistente inteligente](docs/screenshots/asistente-ia.webp)
+
+### Gestión de cuentas bancarias
+
+Administración de cuentas, consulta de saldos, estados y operaciones autorizadas.
+
+![Gestión de cuentas](docs/screenshots/cuentas.webp)
+
+### Gestión de transacciones
+
+Consulta de movimientos financieros, depósitos, retiros, pagos y operaciones vinculadas.
+
+![Gestión de transacciones](docs/screenshots/transacciones.webp)
+
+### Gestión de préstamos
+
+Administración de solicitudes, desembolsos, cronogramas, cuotas y estados de préstamos.
+
+![Gestión de préstamos](docs/screenshots/prestamos.webp)
 
 ## Arquitectura y tecnologías
 
@@ -38,21 +81,46 @@ se entrega desde un outbox persistente.
 - `frontend-angular/` contiene la interfaz y la configuración de Nginx.
 - `docs/`, `scripts/` y `.github/workflows/` contienen la documentación,
   las pruebas de integración y la configuración de CI.
+- `docs/screenshots/` contiene las capturas de demostración del sistema.
 
 ## Demostración local
 
-Requiere Git y Docker con contenedores Linux y Compose v2. Desde la raíz:
+Requiere Git y Docker con contenedores Linux y Compose v2.
+
+### 1. Clonar el repositorio
 
 ```powershell
-Copy-Item .env.example .env
-# Configurar contraseñas y secretos en .env; no sobrescribir uno existente.
+git clone https://github.com/TheCodeKen/sistema-fintech-backend.git
+cd sistema-fintech-backend
+```
+
+### 2. Configurar el entorno e iniciar los servicios
+
+Desde la raíz del repositorio:
+
+```powershell
+# Crear el archivo .env únicamente si no existe.
+if (-not (Test-Path .env)) {
+    Copy-Item .env.example .env
+}
+
+# Configurar contraseñas y secretos en .env.
+# Iniciar los servicios.
 docker compose up -d --build --wait --wait-timeout 240
 ```
 
-Abrir <http://127.0.0.1:4200>. El perfil local `dev` inicializa cuentas de
-demostración para `ADMIN` y `CLIENTE`. Consulta la inicialización de
-desarrollo en `ms-usuarios`. Las cuentas bancarias se abren y activan
-desde la interfaz.
+### 3. Acceder a la aplicación
+
+Una vez iniciados los servicios, abrir:
+
+- **FinTechPro:** http://127.0.0.1:4200
+- **Mailpit:** http://127.0.0.1:8025
+
+> Estas direcciones corresponden al entorno local del equipo donde se ejecuta Docker. No son enlaces a una demostración pública alojada en Internet.
+
+El perfil local `dev` inicializa cuentas de demostración para `ADMIN` y `CLIENTE`.
+Consulta la inicialización de desarrollo en `ms-usuarios`. Las cuentas bancarias
+se abren y activan desde la interfaz.
 
 La demo publica Angular en `127.0.0.1:4200` y Mailpit en
 `127.0.0.1:8025`. MySQL, SMTP y los cinco backends se comunican por la red
@@ -149,24 +217,29 @@ certificación para producción. El asistente depende de la disponibilidad
 del modelo. La red Docker compartida permite que los contenedores se
 comuniquen directamente, mientras Nginx filtra las rutas servidas al navegador.
 
-## Equipo
-
-Hugo Alexander Loza Torres, Ketty Grandez Ushiñahua, Ricardo Lucas Ascue
-Culquicondor y Frank Keny Aguirre Balcazar. Docente: Ronald Castillo.
-
 ## Detalle de préstamos
 
-Cronograma mensual, historial de pagos, vencimientos y cancelación con permisos: [reglas y verificación](docs/PRESTAMOS.md).
+Cronograma mensual, historial de pagos, vencimientos y cancelación con permisos:
+[reglas y verificación](docs/PRESTAMOS.md).
 
 ## Detalle de transacciones
 
-Revisión previa, recuperación de reintentos, movimientos vinculados y comprobantes PDF: [reglas y verificación](docs/TRANSACCIONES.md).
+Revisión previa, recuperación de reintentos, movimientos vinculados y comprobantes PDF:
+[reglas y verificación](docs/TRANSACCIONES.md).
+
 ## Notificaciones personales
 
-Campana con contador, buzón privado, avisos de movimientos y préstamos, vencimientos y lectura individual o masiva: [reglas y verificación](docs/NOTIFICACIONES.md).
+Campana con contador, buzón privado, avisos de movimientos y préstamos, vencimientos y lectura individual o masiva:
+[reglas y verificación](docs/NOTIFICACIONES.md).
+
 ## Asistentes de IA
 
-Panel para clientes y administradores con herramientas de consulta autorizadas y orientación de formularios. La configuración actual utiliza Ollama local, sin clave ni cargos de API; OpenAI es opcional. No se incluyen respuestas ficticias si el modelo no está disponible. [Capacidades y permisos](docs/IA.md).
+Panel para clientes y administradores con herramientas de consulta autorizadas y orientación de formularios.
+
+La configuración actual utiliza Ollama local, sin clave ni cargos de API; OpenAI es opcional. No se incluyen respuestas ficticias si el modelo no está disponible.
+
+[Capacidades y permisos](docs/IA.md).
+
 ## IA local con Ollama
 
 Para Ollama con CPU, agrega `-f docker-compose.ollama.yml` después de
@@ -175,18 +248,39 @@ también `-f docker-compose.ollama.gpu.yml` al final. Activa el asistente y
 prepara el modelo según la [guía de Ollama](docs/OLLAMA.md). El puerto de
 Ollama permanece en loopback.
 
-## Auditoria independiente
+## Auditoría independiente
 
-`ms-auditoria` recibe eventos persistentes de los cuatro productores y sirve la consulta administrativa. [Migración del historial, recuperación, estado y respaldo comprobable](docs/AUDITORIA.md).
+`ms-auditoria` recibe eventos persistentes de los cuatro productores y sirve la consulta administrativa.
+
+[Migración del historial, recuperación, estado y respaldo comprobable](docs/AUDITORIA.md).
 
 ## Operación programada
 
-Monitoreo cada cinco minutos y respaldo diario de Auditoría con restauración de prueba. La copia cifrada externa y los avisos por SMTP requieren configurar sus destinos. [Estado, instalación y configuración](docs/OPERACIONES.md).
+Monitoreo cada cinco minutos y respaldo diario de Auditoría con restauración de prueba. La copia cifrada externa y los avisos por SMTP requieren configurar sus destinos.
+
+[Estado, instalación y configuración](docs/OPERACIONES.md).
 
 ## Flujos de clientes y administradores
 
-Formularios con confirmación, recuperación ante errores y permisos por rol. [Recorridos revisados, pruebas y límites](docs/FLUJOS.md).
+Formularios con confirmación, recuperación ante errores y permisos por rol.
+
+[Recorridos revisados, pruebas y límites](docs/FLUJOS.md).
 
 ## Manual de estudio y reconstrucción
 
-Cinco tomos con arquitectura, instalación, backend, frontend, IA, operación, sesiones y referencia del código. Los PDF están en `output/pdf/` y sus fuentes editables en [docs/manual](docs/manual/LEEME.md).
+Cinco tomos con arquitectura, instalación, backend, frontend, IA, operación, sesiones y referencia del código.
+
+Los PDF están en `output/pdf/` y sus fuentes editables en [docs/manual](docs/manual/LEEME.md).
+
+## Equipo
+
+Proyecto académico desarrollado en CIBERTEC.
+
+**Integrantes:**
+
+- Hugo Alexander Loza Torres.
+- Ketty Grandez Ushiñahua.
+- Ricardo Lucas Ascue Culquicondor.
+- Frank Keny Aguirre Balcazar.
+
+**Docente:** Ronald Castillo.
